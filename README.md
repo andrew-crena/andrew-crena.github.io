@@ -13,6 +13,7 @@ Source for <https://andrew-crena.github.io/>.
 | `fountain/`, `letters/`, `docent/` | From a Fountain listening page, letter book and docent desk |
 | `fountain-config.js` | Address of the From a Fountain service |
 | `yard/` | QR redirect to the survey (counts scans, then forwards) |
+| `assets/analytics.js` | Google Analytics, shared by every page. Add it to a new page with one line in the `<head>`: `<script src="/assets/analytics.js" defer></script>`. Local previews are not counted. Not on `docent/` (admin only) or `yard/`, which carries its own copy because it has to redirect fast. |
 | `assets/icon.svg` | Browser-tab icon for the projects pages |
 | `404.html` | Not-found page (uses `projects/projects.css`) |
 
