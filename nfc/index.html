@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>A tune from a tag</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/projects/projects.css">
+<script src="/assets/analytics.js" defer></script>
+<style>
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  #tap { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+         min-height: 100vh; min-height: 100dvh; width: 100%; padding: 1.5rem 1.25rem; cursor: pointer; text-align: center; }
+  #tap:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
+  #title { font-size: 2rem; font-weight: 500; line-height: 1.15; margin: 0 0 .4em; overflow-wrap: anywhere; }
+  #state { font-size: 1.3rem; margin: 0 0 .4em; }
+  #info { color: var(--muted); margin: 0; }
+  .below { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; padding: .4rem 1rem max(.8rem, env(safe-area-inset-bottom)); }
+  .below a { display: inline-block; padding: .7rem .5rem; }
+</style>
+</head>
+<body>
+<button id="tap" type="button" aria-live="polite">
+  <span id="title">A tune from a tag</span>
+  <span id="state">Loading…</span>
+  <span id="info"></span>
+</button>
+<p class="below"><a id="full" href="#" hidden>Full recording</a> <a href="make.html">Make one</a></p>
+
+<script src="tune.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = window.NfcTune, $ = function (id) { return document.getElementById(id); };
+  var tune = T.readLink(location.hash);
+  // Tapping a different tag while this page is open may only change the #part; reload to read the new tune.
+  window.addEventListener('hashchange', function () { location.reload(); });
+  var ctx = null, playing = false, timer = null, outGain = null;
+
+  if (tune.title) { $('title').textContent = tune.title; document.title = tune.title; }
+  if (tune.link) { $('full').href = tune.link; $('full').hidden = false; }
+
+  if (!tune.notes.length) {
+    $('title').textContent = 'No tune here';
+    $('state').textContent = 'This page plays a melody stored on an NFC tag.';
+    $('info').innerHTML = 'Scan a tag, or <a href="make.html">make one</a>.';
+    $('tap').disabled = true;
+    return;
+  }
+  var len = Math.max(T.seconds(tune.notes, tune.bpm), T.seconds(tune.voice2, tune.bpm));
+  $('info').textContent = tune.notes.length + tune.voice2.length + ' notes · ' +
+    Math.floor(len / 60) + ':' + String(Math.round(len % 60)).padStart(2, '0') + ' · stored on the tag';
+
+  function stop() {
+    playing = false; clearTimeout(timer);
+    if (outGain) { try { outGain.disconnect(); } catch (e) {} outGain = null; }
+    $('state').textContent = 'Tap to play again';
+  }
+  function play() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') ctx.resume();
+    if (playing) { stop(); return; }
+    outGain = ctx.createGain(); outGain.connect(ctx.destination);
+    var secs = T.schedule(ctx, tune, ctx.currentTime + 0.08, outGain);
+    playing = true;
+    $('state').textContent = 'Playing · tap to stop';
+    timer = setTimeout(stop, (secs + 0.3) * 1000);
+  }
+
+  // Try to start on its own. Phones almost always refuse sound before a touch,
+  // so if the audio stays suspended, the whole screen waits for one tap.
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'running') play();
+    else { ctx.resume().then(function () { if (ctx.state === 'running' && !playing) play(); }).catch(function () {}); }
+  } catch (e) {}
+  setTimeout(function () { if (!playing) $('state').textContent = 'Tap anywhere to play'; }, 400);
+  $('tap').addEventListener('click', play);
+
+  // After one visit this page works with no signal.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

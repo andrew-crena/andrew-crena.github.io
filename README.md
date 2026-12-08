@@ -48,3 +48,7 @@ All in `projects/images/`. To change one, save the new photo over it with the sa
 ### Not listed
 
 Notes (`/my-digital-garden/`) has no card; the homepage links to it. These repos have GitHub Pages turned on but no card: `spb-pacer`, `raise-scale`, `killer-miller`, `sounds-of-the-west-wing`, `temp-tool`, `tempo2`.
+
+## NFC tunes (`nfc/`)
+
+A melody stored on an NFC tag, packed into the end of a link to `/nfc/`. Make one at `/nfc/make.html` (type notes or paste an RTTTL ringtone; it shows whether it fits on an NTAG213, 215 or 216), then write the link with NFC Tools. `index.html` plays it, `tune.js` holds the format and the synth, `sw.js` lets the player open offline after one visit. An NTAG216 holds about 400 notes.
