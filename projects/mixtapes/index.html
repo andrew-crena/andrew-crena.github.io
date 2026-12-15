@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mixtapes for Strangers · Andrew Crena</title>
+<script src="/assets/analytics.js" defer></script>
+<meta name="description" content="Cassette mixtapes, made by hand and given to people I don't know. Tracklists, J-cards, and how a tape gets made.">
+<meta property="og:title" content="Mixtapes for Strangers · Andrew Crena">
+<meta property="og:description" content="Cassette mixtapes, made by hand and given to people I don't know.">
+<meta property="og:image" content="https://andrew-crena.github.io/projects/images/mixtapes-og.png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../projects.css">
+<style>
+  /* Page-scoped. The site's white page, ink and serif stay as they are; these
+     colours belong to the drawn objects (cassette, spine, J-card) only.
+     Rose and cobalt are pulled from the real TAPE010 card. */
+  .mx {
+    --cream:#F2E8D5; --cream-2:#E7D9BF; --rose:#C08A86; --rose-deep:#8E5B57;
+    --cobalt:#2A4A7B; --charcoal:#292927; --gold:#D8B65F;
+    --shell:#8E9299; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  .mx .label, .mx .mono { font-family:var(--mono); }
+  .mx .kicker { font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+
+  /* paper grain, drawn not downloaded */
+  .grain { position:relative; }
+  .grain::after {
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; opacity:.5;
+    background-image:
+      radial-gradient(rgba(41,41,39,.055) .5px, transparent .5px),
+      radial-gradient(rgba(41,41,39,.04) .5px, transparent .5px);
+    background-size:3px 3px, 5px 5px; background-position:0 0, 2px 1px;
+  }
+
+  /* ---- hero ---- */
+  .hero { margin:.5em 0 0; }
+  .hero .one-liner { font-size:1.2rem; color:var(--muted); margin:.2em 0 1.1em; }
+  .cassette { width:100%; height:auto; display:block; max-width:30rem; margin:0 auto; }
+  .reel { animation:spin 3.4s linear infinite; transform-box:fill-box; transform-origin:center; }
+  .pack-l { animation:empty 24s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+  .pack-r { animation:fill 24s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes empty { from { transform:scale(1); } to { transform:scale(.48); } }
+  @keyframes fill  { from { transform:scale(.48); } to { transform:scale(1); } }
+
+  /* ---- how a tape gets made ---- */
+  .steps { list-style:none; margin:1.2em 0 0; padding:0; position:relative; display:grid; gap:1.3em; }
+  .steps li { position:relative; padding-left:2.9em; }
+  .steps .n { position:absolute; left:0; top:.05em; width:1.7em; height:1.7em; border-radius:50%;
+    background:var(--cream); border:1px solid var(--rose); color:var(--rose-deep);
+    font-family:var(--mono); font-size:.8rem; display:grid; place-items:center; }
+  .steps b { display:block; font-weight:600; }
+  .steps span.d { color:var(--muted); font-size:.98rem; }
+  .steps .n { z-index:1; }
+  .tape-path { position:absolute; left:calc(.85em - 7px); top:1.2em; width:14px; height:calc(100% - 2.4em); }
+
+  /* ---- the shelf ---- */
+  .shelf { display:flex; flex-wrap:wrap; gap:.7rem; margin:1.1em 0 0; padding:1.1rem 1rem .8rem;
+    width:fit-content; max-width:100%;
+    background:linear-gradient(#FBF7EE,#F4EEE2); border:1px solid var(--rule); border-radius:3px;
+    border-bottom:5px solid #D9CFB8; }
+  .spine { position:relative; width:3.1rem; min-height:12.5rem; border:0; padding:.7rem .3rem;
+    border-radius:2px 2px 1px 1px; cursor:pointer; color:var(--cream); background:var(--cobalt);
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    box-shadow:0 1px 2px rgba(41,41,39,.3), inset -3px 0 6px rgba(0,0,0,.18); transition:transform .18s ease; }
+  .spine:hover, .spine:focus-visible { transform:translateY(-6px); }
+  .spine:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .spine .vert { writing-mode:vertical-rl; text-orientation:mixed; font-family:var(--mono);
+    font-size:.78rem; letter-spacing:.12em; }
+  .spine .fmt { font-family:var(--mono); font-size:.6rem; letter-spacing:.1em; opacity:.85;
+    border:1px solid currentColor; border-radius:1px; padding:.1em .3em; }
+  .spine .num { font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; opacity:.85; }
+  .spine[data-theme="DISCO"] { background:var(--gold); color:var(--charcoal); }
+  .shelf-note { font-size:.95rem; color:var(--muted); margin:.7em 0 0; }
+
+  /* ---- J-card dialog ---- */
+  dialog.jc { border:0; padding:0; background:transparent; max-width:min(40rem,94vw); width:100%; }
+  dialog.jc::backdrop { background:rgba(29,43,56,.55); }
+  .jc-box { background:#fff; border:1px solid var(--rule); border-radius:3px; padding:1rem 1rem 1.2rem; }
+  .jc-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+  .jc-head .id { font-family:var(--mono); font-size:.82rem; letter-spacing:.1em; }
+  .jc-close { font:inherit; font-size:.95rem; background:none; border:0; color:var(--accent);
+    text-decoration:underline; text-decoration-color:var(--sand); cursor:pointer; padding:.4em; }
+  .tabs { display:flex; gap:.4rem; margin:.7em 0 .9em; flex-wrap:wrap; }
+  .tabs button { font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    background:none; border:1px solid var(--rule); border-radius:2px; padding:.45em .7em; cursor:pointer; color:var(--muted); }
+  .tabs button[aria-selected="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .tabs button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  .flipwrap { perspective:1400px; }
+  .flip { position:relative; transition:transform .65s cubic-bezier(.2,.7,.3,1), height .45s ease; transform-style:preserve-3d; }
+  .flip.turned { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .face.back { transform:rotateY(180deg); }
+
+  /* front: cover + spine + back flap, in J-card proportions */
+  .jcard { display:grid; grid-template-columns:1fr .34fr .6fr; border:1px solid var(--rule); border-radius:2px; overflow:hidden; }
+  .panel { padding:.8rem .7rem; min-height:11rem; }
+  .panel.cover { background:var(--rose); color:var(--cream); display:flex; flex-direction:column; justify-content:space-between; }
+  .panel.cover .inner { background:var(--cobalt); border-radius:1px; padding:.9rem .7rem; text-align:center; }
+  .panel.cover .theme { font-family:var(--mono); font-size:1.5rem; letter-spacing:.18em; display:block; }
+  .panel.cover .sub { font-family:var(--mono); font-size:.6rem; letter-spacing:.14em; display:block; margin-top:.5em; opacity:.9; }
+  .panel.cover .foot { font-family:var(--mono); font-size:.58rem; letter-spacing:.1em; }
+  .panel.spine-p { background:var(--cobalt); color:var(--cream); display:grid; place-items:center;
+    border-left:1px dashed rgba(242,232,213,.4); border-right:1px dashed rgba(41,41,39,.2); }
+  .panel.spine-p span { writing-mode:vertical-rl; font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; }
+  .panel.flap { background:var(--cream); color:var(--charcoal); }
+  .panel.flap dl { margin:0; font-family:var(--mono); font-size:.66rem; line-height:1.7; }
+  .panel.flap dt { color:var(--rose-deep); letter-spacing:.08em; }
+  .panel.flap dd { margin:0 0 .5em; }
+
+  /* back: tracklists */
+  .sides { display:grid; gap:1.1rem; }
+  @media (min-width:34rem) { .sides.two { grid-template-columns:1fr 1fr; } }
+  .side h4 { font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+    margin:0 0 .4em; color:var(--rose-deep); }
+  .side ol { margin:0; padding:0; list-style:none; font-family:var(--mono); font-size:.76rem; line-height:1.55; }
+  .side li { display:grid; grid-template-columns:1.4em 1fr auto; gap:.3em; padding:.22em 0; border-bottom:1px dotted var(--rule); }
+  .side li .t { overflow-wrap:anywhere; }
+  .side li .a { color:var(--muted); display:block; }
+  .side li .dur { color:var(--muted); white-space:nowrap; }
+  .meter { margin-top:.5em; font-family:var(--mono); font-size:.68rem; color:var(--muted); }
+  .bar { display:block; height:7px; background:var(--cream-2); border-radius:1px; overflow:hidden; margin-top:.3em; max-width:16rem; }
+  .bar i { display:block; height:100%; background:var(--cobalt); }
+  .bar i.over { background:var(--rose-deep); }
+  .empty-side { font-family:var(--mono); font-size:.76rem; color:var(--muted); }
+  .photo-pane img { width:100%; border:1px solid var(--rule); }
+  .turn { margin-top:1rem; font:inherit; font-size:.95rem; background:none; border:1px solid var(--ink);
+    border-radius:2px; padding:.5em .9em; cursor:pointer; color:var(--ink); }
+  .turn:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* ---- where tapes end up ---- */
+  .ends { list-style:none; margin:1em 0 0; padding:0; display:grid; gap:1rem; }
+  @media (min-width:38rem) { .ends { grid-template-columns:repeat(3,1fr); } }
+  .ends li { border-top:2px solid var(--rose); padding-top:.6em; }
+  .ends b { display:block; font-weight:600; }
+  .ends span { color:var(--muted); font-size:.98rem; }
+
+  .closing { font-size:1.2rem; margin-top:1.4em; }
+
+  @media (prefers-reduced-motion:reduce) {
+    .reel, .pack-l, .pack-r { animation:none; }
+    .flip { transition:none; }
+    .spine { transition:none; }
+  }
+</style>
+</head>
+<body>
+<main class="page mx">
+  <p class="top"><a href="../">← Projects</a></p>
+
+  <header class="hero">
+    <h1>Mixtapes for Strangers</h1>
+    <p class="one-liner">Cassette mixtapes, made by hand and given to people I don't know.</p>
+
+    <svg class="cassette" viewBox="0 0 400 254" role="img"
+         aria-label="Drawing of a cassette with its reels turning, labelled Mixtapes for Strangers from Andrew.">
+      <defs>
+        <linearGradient id="shellg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#A9AEB4"/><stop offset="1" stop-color="#7D838B"/>
+        </linearGradient>
+        <clipPath id="win"><rect x="92" y="138" width="216" height="86" rx="5"/></clipPath>
+      </defs>
+      <rect x="4" y="4" width="392" height="246" rx="11" fill="url(#shellg)" stroke="#5F646B"/>
+      <rect x="12" y="12" width="376" height="230" rx="8" fill="none" stroke="rgba(255,255,255,.35)"/>
+      <!-- label -->
+      <rect x="22" y="20" width="356" height="112" rx="3" fill="#F2E8D5" stroke="#CBBE9F"/>
+      <rect x="22" y="20" width="356" height="16" fill="#C08A86"/>
+      <text x="200" y="64" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace"
+            font-size="19" letter-spacing="2.6" fill="#1D2B38">MIXTAPES FOR STRANGERS</text>
+      <text x="200" y="86" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace"
+            font-size="12" letter-spacing="3.4" fill="#8E5B57">FROM ANDREW</text>
+      <line x1="46" y1="106" x2="354" y2="106" stroke="#CBBE9F"/>
+      <line x1="46" y1="120" x2="354" y2="120" stroke="#CBBE9F"/>
+      <!-- window -->
+      <rect x="92" y="138" width="216" height="86" rx="5" fill="#4A4F55" stroke="#5F646B"/>
+      <g clip-path="url(#win)">
+        <circle class="pack-l" cx="145" cy="181" r="42" fill="#2B2F34"/>
+        <circle class="pack-r" cx="255" cy="181" r="42" fill="#2B2F34"/>
+      </g>
+      <g class="reel">
+        <circle cx="145" cy="181" r="17" fill="#D9D5CC" stroke="#9A958B"/>
+        <g fill="#9A958B">
+          <rect x="143" y="162" width="4" height="7" rx="1"/><rect x="143" y="193" width="4" height="7" rx="1"/>
+          <rect x="126" y="179" width="7" height="4" rx="1"/><rect x="157" y="179" width="7" height="4" rx="1"/>
+        </g>
+      </g>
+      <g class="reel">
+        <circle cx="255" cy="181" r="17" fill="#D9D5CC" stroke="#9A958B"/>
+        <g fill="#9A958B">
+          <rect x="253" y="162" width="4" height="7" rx="1"/><rect x="253" y="193" width="4" height="7" rx="1"/>
+          <rect x="236" y="179" width="7" height="4" rx="1"/><rect x="267" y="179" width="7" height="4" rx="1"/>
+        </g>
+      </g>
+      <!-- screws and notches -->
+      <g fill="#5F646B">
+        <circle cx="26" cy="236" r="4"/><circle cx="374" cy="236" r="4"/>
+        <circle cx="26" cy="146" r="4"/><circle cx="374" cy="146" r="4"/>
+      </g>
+      <rect x="150" y="232" width="100" height="10" rx="2" fill="#5F646B" opacity=".5"/>
+    </svg>
+  </header>
+
+  <hr>
+
+  <h2>The idea</h2>
+  <!-- DRAFT: Andrew to revise -->
+  <p>A cassette is a bad way to send someone music. It holds forty-five minutes a side, the order is
+  fixed the moment it is recorded, and there is no way to skip around. I like it for those reasons. A
+  link costs me nothing to send and nothing to receive. A tape takes an afternoon: choosing the songs,
+  fitting them to the sides, recording it in real time, drawing the card, and then finding someone to
+  give it to.</p>
+  <p>Most of them go to people I don't know. At a concert, or walking around San Francisco, or wherever
+  the moment seems right. Occasionally one goes to a friend for a birthday, but strangers are the point.
+  Handing someone forty-five minutes that somebody else chose is a strange thing to do. They have to
+  decide whether to find a player. They can't skim it. If they listen at all, they listen in the order I
+  put it in, which is the closest I can get to sitting down and playing them records.</p>
+
+  <hr>
+
+  <h2>How a tape gets made</h2>
+  <ol class="steps">
+    <svg class="tape-path" viewBox="0 0 14 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M7 0 C 2 14, 12 28, 7 42 S 2 70, 7 100" fill="none" stroke="#C08A86" stroke-width="1.4" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <li><span class="n">1</span><b>Pick the songs</b><span class="d">Whatever the tape is about. TAPE010 was jazz, loosely.</span></li>
+    <li><span class="n">2</span><b>Fit them to the sides</b><span class="d">Each side has a fixed length, so the last slot decides a lot.</span></li>
+    <li><span class="n">3</span><b>Record in real time</b><span class="d">Forty-five minutes of music takes forty-five minutes.</span></li>
+    <li><span class="n">4</span><b>Design the J-card</b><span class="d">Made in Canva from my own template, then cut and folded.</span></li>
+    <li><span class="n">5</span><b>Hand it to someone</b><span class="d">Usually a stranger. That part isn't planned.</span></li>
+  </ol>
+  <p class="shelf-note">Thrift-store blanks and cases, so the shell and the case often don't match. If a
+  blank has no label, I record a spoken timer onto it first to find out how long it really is.</p>
+
+  <hr>
+
+  <h2>The tape shelf</h2>
+  <p>Pick a spine to open its J-card and tracklists.</p>
+  <!-- TODO(andrew): confirm this is TAPE010, and give the DISCO tape its number (it reads "TBD"). Both live in tapes.json. -->
+  <!-- TODO(andrew): decide whether to show the TAPE010 photo. The J-card cover is Matisse's "Icarus" from
+       "Jazz", which is probably still under US copyright, so showPhoto is false in tapes.json and the
+       photo file is not in the repo. Set showPhoto to true and add assets/mixtapes/tape010.jpg to turn it on. -->
+  <!-- TODO(andrew): Side B of TAPE010 has no tracklist yet. -->
+  <div class="shelf" id="shelf" role="group" aria-label="Tapes on the shelf">
+    <p class="shelf-note" id="shelf-fallback">Loading the shelf…</p>
+  </div>
+  <noscript><p class="shelf-note">The shelf needs JavaScript. The tracklists are in
+    <a href="tapes.json">tapes.json</a>.</p></noscript>
+
+  <dialog class="jc" id="jc" aria-labelledby="jc-id">
+    <div class="jc-box">
+      <div class="jc-head">
+        <span class="id" id="jc-id"></span>
+        <button class="jc-close" id="jc-close" type="button">Close</button>
+      </div>
+      <div class="tabs" id="jc-tabs" role="tablist" aria-label="Views of this tape"></div>
+      <div class="flipwrap"><div class="flip" id="jc-flip">
+        <div class="face front" id="jc-front"></div>
+        <div class="face back" id="jc-back"></div>
+      </div></div>
+      <div id="jc-photo" class="photo-pane" hidden></div>
+      <button class="turn" id="jc-turn" type="button">Turn over</button>
+    </div>
+  </dialog>
+
+  <hr>
+
+  <h2>Where tapes end up</h2>
+  <ul class="ends">
+    <li><b>Concerts</b><span>Handed to someone at a show.</span>
+      <!-- TODO(andrew): a photo or a short line about one of these, when you have one --></li>
+    <li><b>The street</b><span>Walking around San Francisco, when the moment seems right.</span>
+      <!-- TODO(andrew): a photo or a short line about one of these, when you have one --></li>
+    <li><b>Friends</b><span>The exception. Usually a birthday.</span>
+      <!-- TODO(andrew): a photo or a short line about one of these, when you have one --></li>
+  </ul>
+
+  <p class="closing">If you've got one of these, I hope it played well.</p>
+
+  <footer><a href="../">← Projects</a> · <a href="mailto:adcrena27@gmail.com">adcrena27@gmail.com</a></footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const CAP = { C60: 30 * 60, C90: 45 * 60 };          // seconds per side
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const secs = d => { const m = /^(\d+):(\d{2})$/.exec(String(d || '')); return m ? +m[1] * 60 + +m[2] : 0; };
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const total = side => (side || []).reduce((n, t) => n + secs(t.duration), 0);
+
+  const COVERS = {                                      // used when cover is null
+    JAZZ:  { ground:'#C08A86', panel:'#2A4A7B', type:'#F2E8D5' },
+    DISCO: { ground:'#D8B65F', panel:'#292927', type:'#F2E8D5' },
+  };
+  const coverOf = t => COVERS[t.theme] || { ground:'#F2E8D5', panel:'#2A4A7B', type:'#F2E8D5' };
+
+  const dlg = $('jc'), flip = $('jc-flip'), front = $('jc-front'), back = $('jc-back'),
+        photo = $('jc-photo'), tabs = $('jc-tabs'), turn = $('jc-turn');
+  let current = null, opener = null;
+
+  function sideHTML(tape, key, name) {
+    const side = tape[key] || [], cap = CAP[tape.format] || CAP.C90, t = total(side);
+    if (!side.length) {
+      return `<div class="side"><h4>Side ${name}</h4>
+        <p class="empty-side">Side ${name}: tracklist coming soon.</p></div>`;
+    }
+    if (t > cap) console.warn(`[mixtapes] ${tape.number} side ${name} runs ${mmss(t)}, over the ${mmss(cap)} a ${tape.format} side holds.`);
+    const pct = Math.min(100, (t / cap) * 100);
+    const rows = side.map((tr, i) => `<li><span>${i + 1}.</span><span class="t">${esc(tr.title)}
+        <span class="a">${esc(tr.artist)}${tr.album ? ' · ' + esc(tr.album) : ''}</span></span>
+        <span class="dur">${esc(tr.duration)}</span></li>`).join('');
+    return `<div class="side"><h4>Side ${name}</h4><ol>${rows}</ol>
+      <p class="meter">${mmss(t)} of ${mmss(cap)}${t > cap ? ' · over' : ''}
+        <span class="bar"><i class="${t > cap ? 'over' : ''}" style="width:${pct}%"></i></span></p></div>`;
+  }
+
+  function render(tape) {
+    current = tape;
+    const c = coverOf(tape), id = `${tape.number} · ${tape.theme}`;
+    $('jc-id').textContent = id;
+
+    front.innerHTML = `<div class="jcard grain">
+      <div class="panel cover" style="background:${c.ground};color:${c.type}">
+        <div class="inner" style="background:${c.panel}">
+          <span class="theme">${esc(tape.theme)}</span>
+          <span class="sub">MIXTAPES FOR STRANGERS</span>
+        </div>
+        <span class="foot">${esc(tape.number)} · ${esc(tape.format)}</span>
+      </div>
+      <div class="panel spine-p" style="background:${c.panel}"><span>${esc(tape.number)} · ${esc(tape.theme)}</span></div>
+      <div class="panel flap"><dl>
+        <dt>FORMAT</dt><dd>${esc(tape.format)} · ${mmss(CAP[tape.format] || CAP.C90)} a side</dd>
+        ${tape.shell ? `<dt>SHELL</dt><dd>${esc(tape.shell)}</dd>` : ''}
+        ${tape.case ? `<dt>CASE</dt><dd>${esc(tape.case)}</dd>` : ''}
+      </dl></div></div>`;
+
+    const two = (tape.sideA || []).length && (tape.sideB || []).length;
+    back.innerHTML = `<div class="sides ${two ? 'two' : ''}">
+      ${sideHTML(tape, 'sideA', 'A')}${sideHTML(tape, 'sideB', 'B')}</div>
+      ${tape.note ? `<p class="shelf-note">${esc(tape.note)}</p>` : ''}`;
+
+    const showPhoto = !!(tape.showPhoto && tape.photo);
+    photo.innerHTML = showPhoto
+      ? `<img src="${esc(tape.photo)}" alt="${esc(tape.photoAlt || tape.number)}" loading="lazy">`
+      : '';
+
+    tabs.innerHTML = `<button type="button" role="tab" data-view="front" aria-selected="true">J-card</button>
+      <button type="button" role="tab" data-view="back" aria-selected="false">Tracklists</button>
+      ${showPhoto ? '<button type="button" role="tab" data-view="photo" aria-selected="false">The real thing</button>' : ''}`;
+    show('front');
+  }
+
+  function currentView() {
+    const sel = tabs.querySelector('[aria-selected="true"]');
+    return sel ? sel.dataset.view : 'front';
+  }
+
+  function fit() {
+    // Both faces are absolutely positioned, so the flip needs a height of its
+    // own: the one on show, or the J-card is followed by empty space.
+    const face = currentView() === 'back' ? back : front;
+    flip.style.height = face.scrollHeight + 'px';
+  }
+
+  function show(view) {
+    const photoOn = view === 'photo';
+    photo.hidden = !photoOn;
+    flip.parentElement.hidden = photoOn;
+    turn.hidden = photoOn;
+    flip.classList.toggle('turned', view === 'back');
+    turn.textContent = view === 'back' ? 'Turn back' : 'Turn over';
+    tabs.querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    if (!photoOn) fit();
+  }
+
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) show(b.dataset.view);
+  });
+  turn.addEventListener('click', () => show(currentView() === 'back' ? 'front' : 'back'));
+  $('jc-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); });
+  addEventListener('resize', () => { if (dlg.open) fit(); });
+
+  function openTape(tape, btn) {
+    opener = btn;
+    render(tape);
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    requestAnimationFrame(fit);
+    $('jc-close').focus();
+  }
+
+  fetch('tapes.json', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data => {
+      const tapes = (data && data.tapes) || [];
+      const shelf = $('shelf');
+      shelf.innerHTML = '';
+      if (!tapes.length) { shelf.innerHTML = '<p class="shelf-note">No tapes yet.</p>'; return; }
+      tapes.forEach(tape => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'spine';
+        b.dataset.theme = tape.theme;
+        b.setAttribute('aria-label', `${tape.number}, ${tape.theme}, ${tape.format}. Open its J-card and tracklists.`);
+        b.innerHTML = `<span class="fmt">${esc(tape.format)}</span>
+          <span class="vert">${esc(tape.theme)}</span>
+          <span class="num">${esc(tape.number)}</span>`;
+        b.addEventListener('click', () => openTape(tape, b));
+        shelf.appendChild(b);
+      });
+    })
+    .catch(err => {
+      $('shelf').innerHTML = '<p class="shelf-note">The shelf could not load. The tracklists are in <a href="tapes.json">tapes.json</a>.</p>';
+      console.warn('[mixtapes] could not load tapes.json:', err);
+    });
+})();
+</script>
+</body>
+</html>

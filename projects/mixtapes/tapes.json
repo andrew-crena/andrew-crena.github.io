@@ -1,0 +1,54 @@
+{
+  "_README": "One object per tape. Side capacity comes from format: C60 = 30:00 a side, C90 = 45:00 a side. Durations are m:ss. Leave a field null when you don't have it yet; the page copes. Set showPhoto to true only once you're happy for that photo to be public.",
+  "tapes": [
+    {
+      "number": "TAPE010",
+      "theme": "JAZZ",
+      "format": "C90",
+      "shell": "TDK SD 90 (Type II)",
+      "case": "Scotch C-60 (vintage)",
+      "cover": null,
+      "photo": "assets/mixtapes/tape010.jpg",
+      "showPhoto": false,
+      "photoAlt": "TAPE010: a smoky TDK SD 90 cassette resting on a vintage Scotch C-60 case, with a handmade dusty-rose J-card in front.",
+      "note": "Thrift-store blank in a case it didn't come from, so the shell and the case don't match. The J-card sits in front of the case's original 3M insert.",
+      "sideA": [
+        { "title": "Juna", "artist": "Clairo", "album": "Charm", "duration": "3:18" },
+        { "title": "I'm a Good Woman", "artist": "Barbara Lynn", "album": "You'll Lose a Good Thing", "duration": "2:27" },
+        { "title": "Breakadawn", "artist": "De La Soul", "album": "Stakes Is High", "duration": "4:16" },
+        { "title": "Fertilizer", "artist": "Frank Ocean", "album": "channel ORANGE", "duration": "0:40" },
+        { "title": "Mister Magic", "artist": "Grover Washington Jr.", "album": "Mister Magic", "duration": "9:02" },
+        { "title": "O Morro Não Tem Vez", "artist": "Stan Getz", "album": "Getz/Gilberto #2", "duration": "6:54" },
+        { "title": "Poo Yai Lee", "artist": "Lloyd Kandy", "album": "Poo Yai Lee", "duration": "4:10" },
+        { "title": "You Beat Me to the Punch", "artist": "Mary Wells", "album": "The One Who Really Loves You", "duration": "2:46" }
+      ],
+      "sideB": []
+    },
+    {
+      "number": "TBD",
+      "theme": "DISCO",
+      "format": "C60",
+      "shell": null,
+      "case": null,
+      "cover": null,
+      "photo": null,
+      "showPhoto": false,
+      "photoAlt": null,
+      "note": null,
+      "sideA": [
+        { "title": "Dance Till It's Over (Extended Mix)", "artist": "ANOTR, Benny Sings, 3DDY", "album": null, "duration": "5:02" },
+        { "title": "Hold On (Remastered)", "artist": "High Fashion", "album": null, "duration": "5:27" },
+        { "title": "Show You My Love", "artist": "Goldie Alexander", "album": null, "duration": "6:32" },
+        { "title": "Try Me, I Know We Can Make It (Edit)", "artist": "Donna Summer", "album": null, "duration": "3:18" },
+        { "title": "Young Hearts Run Free (45 Version)", "artist": "Candi Staton", "album": null, "duration": "3:53" }
+      ],
+      "sideB": [
+        { "title": "Nobody Could Take Your Place", "artist": "Dee Dee Sharp", "album": null, "duration": "4:58" },
+        { "title": "Running Away (12-Inch Long Version)", "artist": "Roy Ayers Ubiquity", "album": null, "duration": "6:54" },
+        { "title": "I Wanna Rock You", "artist": "Giorgio Moroder", "album": null, "duration": "6:28" },
+        { "title": "Big Fun (Magic Juan Remix)", "artist": "Inner City", "album": null, "duration": "5:04" },
+        { "title": "Lose Yourself to Dance (feat. Pharrell Williams)", "artist": "Daft Punk", "album": null, "duration": "5:54" }
+      ]
+    }
+  ]
+}
