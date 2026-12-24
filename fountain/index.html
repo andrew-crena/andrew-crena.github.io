@@ -159,6 +159,9 @@
     let lastTime = 0;
     let lastProgress = 0;
     let stableSince = null;
+    let everPlayed = false; // since Listen was last tapped
+    let startedAt = 0;
+    const firstTryLimit = 20000; // no sound at all by now: use the YouTube backup
     const retryDelays = [1000, 2000, 4000, 8000, 15000, 30000];
     const silenceTimeout = 12000; // No playback-clock progress, NOT quiet music.
     const now = () => performance.now();
@@ -212,6 +215,7 @@
       if (returnFocus) listen.focus();
     }
     function unavailable() {
+      if (videoURL) { openVideo(true); return; }
       stop('The audio could not connect. Tap Listen to try again, or use the direct links below.');
       show('unavailable', 'Audio unavailable', get('message').textContent);
     }
@@ -222,9 +226,13 @@
         show('offline', 'Waiting for connection', 'Your device reports no connection. Listening will retry when it returns.');
         return;
       }
-      if (retries >= retryDelays.length) { unavailable(); return; }
+      // Nothing has played yet: try each address once, quickly, then go to the
+      // backup. A set that was playing and dropped gets the full, patient retries.
+      const limit = !everPlayed && videoURL ? sources.length - 1 : retryDelays.length;
+      if (retries >= limit) { unavailable(); return; }
       srcIdx = (srcIdx + 1) % sources.length;
-      const delay = retryDelays[retries++] * (.8 + Math.random() * .4);
+      const delay = (everPlayed ? retryDelays[retries] : 400) * (.8 + Math.random() * .4);
+      retries++;
       show('reconnecting', 'Reconnecting', message);
       const ticket = generation;
       retryTimer = setTimeout(() => {
@@ -247,6 +255,7 @@
     function markPlaying() {
       if (!active() || audio.paused || audio.readyState < 2 || audio.error) return;
       cancelRetry();
+      everPlayed = true;
       if (phase !== 'playing') stableSince = now();
       get('direct-audio').href = sources[srcIdx].href;
       const stamp = get('onair'); stamp.textContent = 'On air'; stamp.classList.add('live');
@@ -254,6 +263,7 @@
     }
     function tick() {
       if (!active()) return;
+      if (!everPlayed && videoURL && navigator.onLine !== false && now() - startedAt >= firstTryLimit) { unavailable(); return; }
       const time = audio.currentTime;
       if (!audio.paused && time > lastTime + .01) {
         lastTime = time;
@@ -290,6 +300,8 @@
       intent = true;
       mode = 'audio';
       retries = 0;
+      everPlayed = false;
+      startedAt = now();
       try {
         if ('mediaSession' in navigator && 'MediaMetadata' in window) {
           navigator.mediaSession.metadata = new MediaMetadata({title: 'Live vinyl', artist: 'Andrew Crena'});
@@ -297,7 +309,8 @@
       } catch (_) {}
       connect();
     }
-    function openVideo() {
+    // backup: opened by itself because the audio stream couldn't be reached.
+    function openVideo(backup = false) {
       if (mode === 'video') { stop(); return; }
       stop();
       if (!videoURL) return;
@@ -308,7 +321,7 @@
       if (!validVideo) embed.searchParams.set('channel', channel);
       embed.searchParams.set('playsinline', '1');
       embed.searchParams.set('rel', '0');
-      embed.searchParams.set('autoplay', '0');
+      embed.searchParams.set('autoplay', backup ? '1' : '0');
       frame.src = embed.href;
       frame.title = 'Live video of the turntable';
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -316,7 +329,8 @@
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       videoMount.appendChild(frame);
       // Iframe load is not evidence that a stream exists or that sound is playing.
-      show('video', 'Video player', 'Press play in the video, or open it on YouTube below.');
+      if (backup) show('video', 'Playing from YouTube', 'The audio stream is down, so here’s the video. Press play if it doesn’t start. If it says offline, there’s no set right now.');
+      else show('video', 'Video player', 'Press play in the video, or open it on YouTube below.');
     }
 
     audio.addEventListener('loadstart', () => { resetting = false; });
@@ -339,7 +353,7 @@
     // observes actual playback-clock progress and gives recovery 12 seconds.
     audio.addEventListener('stalled', tick);
     listen.addEventListener('click', () => { if (active()) stop(); else startListening(); });
-    watch.addEventListener('click', openVideo);
+    watch.addEventListener('click', () => openVideo());
     for (const id of ['direct-audio', 'direct-video', 'video-fallback']) {
       get(id).addEventListener('click', () => stop('Playback stopped here. Continue in the new tab.'));
     }
